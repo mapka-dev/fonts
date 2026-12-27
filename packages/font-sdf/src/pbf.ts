@@ -1,7 +1,7 @@
 import { PbfReader, PbfWriter } from "pbf";
-import { 
-  readglyphs, 
-  writeglyphs 
+import {
+  readglyphs,
+  writeglyphs,
 } from "./glyphs.js";
 
 export interface Glyph {
@@ -25,7 +25,7 @@ export interface Glyphs {
 }
 
 /**
- * 
+ *
  * @param buffer A PBF buffer.
  * @returns {Glyphs} A Glyphs message.
  */
@@ -43,7 +43,7 @@ export function encode(message: Glyphs): Buffer {
   const pbf = new PbfWriter();
   writeglyphs(message, pbf);
   const view = pbf.finish();
-  
+
   return Buffer.from(view);
 }
 
@@ -53,7 +53,7 @@ export function encode(message: Glyphs): Buffer {
  * @param {boolean} decoded Decode the buffer before stringify.
  */
 export function debug(buffer: Buffer, decoded = true) {
-  let result: Buffer | Glyphs = buffer
+  let result: Buffer | Glyphs = buffer;
   if (decoded) {
     result = decode(buffer);
   }

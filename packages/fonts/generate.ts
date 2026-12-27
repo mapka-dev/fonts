@@ -1,25 +1,24 @@
-import pino from 'pino';
+import pino from "pino";
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fontName, fontToGlyphs, readFont } from "@mapka/font-sdf";
-import { mkdir, rm } from 'node:fs/promises';
-import { isMainThread, Worker, workerData } from 'node:worker_threads';
-import { availableParallelism } from 'node:os';
+import { mkdir, rm } from "node:fs/promises";
+import { isMainThread, Worker, workerData } from "node:worker_threads";
+import { availableParallelism } from "node:os";
 
-const distDir = "dist"
-const fontsDir = "fonts"
+const distDir = "dist";
+const fontsDir = "fonts";
 
 const logger = pino({
   transport: {
-    target: 'pino-pretty'
+    target: "pino-pretty",
   },
-})
+});
 
 interface TodoFont {
   name: string;
   source: string;
 }
-
 
 /**
  * Create a todo list of fonts to generate.
@@ -28,18 +27,18 @@ interface TodoFont {
 async function getFontsTodo() {
   const todo: [string, TodoFont][] = [];
 
-  for (const entry of readdirSync('./fonts')) {
-    for (const fontFile of readdirSync(join(fontsDir, entry), {recursive: true, encoding: 'utf8'})) {
-      if(fontFile.includes("Variable")) {
+  for (const entry of readdirSync("./fonts")) {
+    for (const fontFile of readdirSync(join(fontsDir, entry), { recursive: true, encoding: "utf8" })) {
+      if (fontFile.includes("Variable")) {
         continue;
       }
-      if (fontFile.endsWith('.ttf') || fontFile.endsWith('.otf')) {
+      if (fontFile.endsWith(".ttf") || fontFile.endsWith(".otf")) {
         todo.push([
           entry,
           {
             name: fontFile,
-            source: join(fontsDir, entry, fontFile)
-          }
+            source: join(fontsDir, entry, fontFile),
+          },
         ]);
       }
     }
@@ -50,8 +49,8 @@ async function getFontsTodo() {
 async function clearDist() {
   if (existsSync(distDir)) {
     await rm(distDir, {
-      recursive: true, 
-      force: true 
+      recursive: true,
+      force: true,
     });
   }
 }
@@ -63,12 +62,10 @@ async function ensureDir(path: string) {
   }
 }
 
-
-const ranges: [number, number][] = []
-for(let i = 0; i < 65535; i += 256) {
+const ranges: [number, number][] = [];
+for (let i = 0; i < 65535; i += 256) {
   ranges.push([i, i + 255]);
 }
-
 
 async function processFont(fontTodo: TodoFont) {
   const {
@@ -78,16 +75,16 @@ async function processFont(fontTodo: TodoFont) {
 
   logger.info(`Processing ${name} font`);
 
-  const start = Date.now()
+  const start = Date.now();
 
-  const font = await readFont(source)
+  const font = await readFont(source);
   const { family, style } = fontName(font);
 
   const dest = join(distDir, `${family} ${style}`);
   await ensureDir(dest);
 
   for (const [from, to] of ranges) {
-    const sdfs = fontToGlyphs(font, from, to)
+    const sdfs = fontToGlyphs(font, from, to);
     writeFileSync(join(dest, `${from}-${to}.pbf`), sdfs);
   }
   const end = Date.now();
@@ -95,12 +92,11 @@ async function processFont(fontTodo: TodoFont) {
   logger.info(`Generated font ${name} in ${end - start}ms`);
 }
 
-
 async function processFonts(todo: [string, TodoFont][]) {
-  logger.info(todo.map(([dir, {name}]) => `${dir}-${name}`), 'Processing fonts');
- 
+  logger.info(todo.map(([dir, { name }]) => `${dir}-${name}`), "Processing fonts");
+
   for (const [dir, font] of todo) {
-    logger.info({dir, font}, `Processing`)
+    logger.info({ dir, font }, `Processing`);
     await processFont(font);
   }
 }
@@ -109,7 +105,7 @@ if (isMainThread) {
   await clearDist();
 
   const todo = await getFontsTodo();
-  const maxThreads = availableParallelism()
+  const maxThreads = availableParallelism();
 
   logger.info(`Processing ${todo.length} fonts on ${maxThreads} workers`);
 
@@ -117,16 +113,17 @@ if (isMainThread) {
 
   for (let i = 0; i < todo.length; i += workSize) {
     const worker = new Worker(import.meta.filename, {
-      workerData: todo.slice(i, i + workSize)
-    })
-    worker.on('exit', () => {
-      logger.info('Worker finished work');
+      workerData: todo.slice(i, i + workSize),
     });
-    worker.on('error', (err) => {
-      logger.error(err, 'Worker error');
+    worker.on("exit", () => {
+      logger.info("Worker finished work");
+    });
+    worker.on("error", (err) => {
+      logger.error(err, "Worker error");
     });
   }
-} else {
-  logger.info('Worker started');
+}
+else {
+  logger.info("Worker started");
   await processFonts(workerData);
 }

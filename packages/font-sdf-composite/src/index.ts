@@ -1,1 +1,1 @@
-export {combine} from './combine.js';
+export { combine } from "./combine.js";
