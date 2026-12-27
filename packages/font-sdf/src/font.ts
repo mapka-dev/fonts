@@ -75,8 +75,9 @@ export function fontToGlyphs(font: Font, from = 0, to = 65535) {
        * If the glyph has no bitmap data, don't include it.
        * For example, the space character has no bitmap data.
        */
-      if (sdf.data) {
-        sdfGlyph.bitmap = Buffer.from(sdf.data);
+      const data = sdf.data as Uint8ClampedArray | null;
+      if (data) {
+        sdfGlyph.bitmap = Buffer.from(data);
       }
 
       fontStack.glyphs.push(sdfGlyph);
@@ -99,7 +100,7 @@ export function glyphsRange(fontStack: Buffer, from = 0, to = 65535): Buffer {
   } = result;
 
   first.range = `${from}-${to}`;
-  first.glyphs = first.glyphs.filter((glyph) => glyph.id >= from && glyph.id <= to);
+  first.glyphs = first.glyphs.filter(glyph => glyph.id >= from && glyph.id <= to);
 
   return encode(result);
 }

@@ -74,7 +74,7 @@ async function processFonts(todo: [string, TodoFont][], { apiKey, apiUrl }: Opti
           cause: {
             status: res.status,
             statusText: res.statusText,
-          }
+          },
         });
       }
     });
@@ -93,7 +93,6 @@ const {
   MAPKA_PROD_API_URL,
   MAPKA_PROD_API_KEY,
 } = process.env;
-
 
 if (MAPKA_DEV_API_URL && MAPKA_DEV_API_KEY) {
   await processFonts(todo, {

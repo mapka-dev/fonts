@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, type Mock } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { inspectRaw, inspectHtml } from "../inspect.js";
 import { resolve } from "node:path";
 import { existsSync, writeFileSync } from "node:fs";
@@ -22,8 +22,8 @@ describe("Font SDF Inspection", () => {
 
     inspectRaw(pbfFilePath);
 
-    expect(consoleSpy.mock.calls).toMatchSnapshot();
-    expect(consoleTableSpy.mock.calls).toMatchSnapshot();
+    expect(consoleSpy.mock.calls).toMatchSnapshot("console.info");
+    expect(consoleTableSpy.mock.calls).toMatchSnapshot("console.table");
 
     consoleSpy.mockRestore();
     consoleTableSpy.mockRestore();
@@ -36,7 +36,7 @@ describe("Font SDF Inspection", () => {
 
     expect(writeFileSync).toHaveBeenCalledOnce();
 
-    const [, htmlContent] = (writeFileSync as Mock).mock.calls[0];
+    const [[, htmlContent]] = vi.mocked(writeFileSync).mock.calls;
     expect(htmlContent).toMatchSnapshot();
   });
 });

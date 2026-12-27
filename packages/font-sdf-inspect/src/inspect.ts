@@ -15,7 +15,7 @@ export function inspectRaw(path: string) {
   console.info(`Font: ${first.name}`);
   console.info(`Range: ${first.range}`);
   console.table(
-    first.glyphs.map((glyph) => ({
+    first.glyphs.map(glyph => ({
       ...glyph,
       bitmap: glyph.bitmap ? `<Buffer ${glyph.bitmap.length}>` : null,
     })),
