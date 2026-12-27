@@ -125,5 +125,5 @@ if (isMainThread) {
 }
 else {
   logger.info("Worker started");
-  await processFonts(workerData);
+  await processFonts(workerData as [string, TodoFont][]);
 }

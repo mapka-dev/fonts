@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { debug } from "../pbf.js";
+import { debug, type Glyphs } from "../pbf.js";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 
@@ -11,11 +11,11 @@ describe("debug", () => {
   it("debug method shows decoded glyphs", () => {
     const something = debug(openSans512, true);
 
-    expect(JSON.parse(something).stacks[0].glyphs).toHaveLength(16);
+    expect((JSON.parse(something) as Glyphs).stacks[0].glyphs).toHaveLength(16);
   });
 
   it("debug without decoded glyphs", () => {
     const something = debug(openSans512);
-    expect(JSON.parse(something).stacks[0].glyphs).toHaveLength(16);
+    expect((JSON.parse(something) as Glyphs).stacks[0].glyphs).toHaveLength(16);
   });
 });

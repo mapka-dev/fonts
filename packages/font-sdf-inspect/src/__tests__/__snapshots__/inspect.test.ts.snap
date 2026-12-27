@@ -93,7 +93,7 @@ exports[`Font SDF Inspection > generates correct HTML output for SDF font 1`] = 
 </html>"
 `;
 
-exports[`Font SDF Inspection > inspects raw font data and logs output correctly 1`] = `
+exports[`Font SDF Inspection > inspects raw font data and logs output correctly > console.info 1`] = `
 [
   [
     "Font: Metropolis Black",
@@ -104,7 +104,7 @@ exports[`Font SDF Inspection > inspects raw font data and logs output correctly 
 ]
 `;
 
-exports[`Font SDF Inspection > inspects raw font data and logs output correctly 2`] = `
+exports[`Font SDF Inspection > inspects raw font data and logs output correctly > console.table 1`] = `
 [
   [
     [

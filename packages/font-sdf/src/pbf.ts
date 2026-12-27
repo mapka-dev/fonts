@@ -60,9 +60,10 @@ export function debug(buffer: Buffer, decoded = true) {
 
   return JSON.stringify(
     result,
-    (k, v) => {
-      if (k !== "bitmap") return v;
-      return v ? v.data.length : v;
+    (key, value: unknown) => {
+      if (key !== "bitmap") return value;
+      const bitmap = value as { data: number[] } | null | undefined;
+      return bitmap ? bitmap.data.length : bitmap;
     },
     2,
   );
